@@ -1,0 +1,367 @@
+
+\usepackage{import}
+\usepackage{amssymb}
+\usepackage{float}
+
+\usepackage[lastexercise]{exercise} % load the exercise package, and let the solutions refer to the previous exercise
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% eBook
+% Structural Definitions File
+% Version 1.0 (29/12/14)
+%
+% Created by:
+% Vel (vel@latextemplates.com)
+% 
+% This file has been downloaded from:
+% http://www.LaTeXTemplates.com
+%
+% License:
+% CC BY-NC-SA 3.0 (http://creativecommons.org/licenses/by-nc-sa/3.0/)
+%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%----------------------------------------
+%	REQUIRED PACKAGES
+%----------------------------------------
+\usepackage[letterpaper,total={6in,9in}]{geometry}
+\usepackage[pagestyles]{titlesec}
+\usepackage{enumitem}
+%\usepackage{optidef}
+\usepackage{multicol}
+\usepackage{graphicx}
+\usepackage{upquote}
+\usepackage{import}
+\usepackage{amsmath,bm}
+\usepackage{siunitx}
+\usepackage{verbatim, ifthen}
+\usepackage[skins,breakable]{tcolorbox}
+\usepackage[utf8]{inputenc} % Required for inputting international characters
+\usepackage[T1]{fontenc} % Output font encoding for international characters
+% \usepackage[osf]{libertine} % Use the Libertine font
+\usepackage[]{libertine} % Use the Libertine font
+\usepackage{microtype} % Improves character and word spacing
+\usepackage{tikz} % Required for drawing custom shapes
+\usepackage{wallpaper} % Required for setting background images (title page)
+\usepackage{colortbl}
+\usepackage{longtable}
+\usepackage{pdfpages}
+\usepackage{amsfonts,amssymb,mathdots,framed}
+\usepackage{Structure/mcode}
+\usepackage{csquotes}
+
+\usepackage[unicode=true,bookmarks=true,bookmarksnumbered=false,bookmarksopen=false,breaklinks=false,pdfborder={0 0 1},backref=section,colorlinks=true]{hyperref} % PDF meta-information specification
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,
+    urlcolor=blue,
+}
+\usepackage{caption}
+\usepackage{hypcap}
+\usepackage{mathtools}
+\usepackage{tensor}
+\usepackage{wrapfig} %allows wrapping text around a figure
+\usepackage{minitoc} %allows a mini table of contents in each chapter
+\usepackage{etoc}
+\renewcommand{\mtctitle}{Schedule} %sets the title of the mini toc
+
+\usepackage{tabularx} 
+\usepackage{tabulary}
+%--------------------------------------
+%	EXERCISES AND SOLUTIONS ENVIRONMENT FORMAT
+%--------------------------------------
+
+
+\numberwithin{Exercise}{chapter} % include the chapter number in the exercise
+\numberwithin{Answer}{chapter} % include the chapter number in the answer
+
+
+\renewcommand{\ExerciseName}{Exercise} % Use Exercise as the name
+\renewcommand{\AnswerName}{Solution} % Use Solution as the name
+
+\renewcommand{\ExerciseHeader}{\centerline{ \large\textbf{\ExerciseName~\ExerciseHeaderNB} \smallskip}} % Control how it looks
+
+\renewcommand{\AnswerHeader}{\centerline{ \large\textbf{\AnswerName~\ExerciseHeaderNB}
+\smallskip}} % Control how it looks
+
+
+\newcommand{\solheader}[1]{\subsection*{Exercise \ref{#1}}}
+
+\newenvironment{solwrapper}
+        {\ifthenelse{\isundefined{\showsolutions}}
+                    {\expandafter\comment}
+                   {\newpage \section*{\centering Solutions}} 
+                   }  
+         {\ifthenelse{\isundefined{\showsolutions}}
+                    {\expandafter\endcomment}
+                    {}
+          }
+          
+% the Solution environment
+\newenvironment{sol}[1][]
+        {\ifthenelse{\isundefined{\showsolutions}}
+                    {\expandafter\comment}
+                   {
+                   \ifthenelse{ \equal {#1} {} }
+                   {\begin{Answer}}
+                   {\begin{Answer}[ref = #1]}
+                   }
+                    }
+         {\ifthenelse{\isundefined{\showsolutions}}
+                    {\expandafter\endcomment}
+                    {\end{Answer}}
+          }
+
+% the Exercise environment
+\newenvironment{prob}[1][]
+        {\ifthenelse{\isundefined{\showexercises}}
+                    {\newpage\expandafter\comment}
+                    {\begin{tcolorbox}[breakable,enhanced jigsaw,boxrule=0pt,frame hidden]
+                    \ifthenelse{ \equal {#1} {} }
+                    {\begin{Exercise}}
+                    {\begin{Exercise}[label = #1]}
+                    }
+                    }
+         {\ifthenelse{\isundefined{\showexercises}}
+                    {\expandafter\endcomment}
+                    {\end{Exercise}\end{tcolorbox}}
+          }
+
+          
+% instructor notes environment
+\newenvironment{ournotes}
+        {\ifthenelse{\isundefined{\shownotes}}
+                    {\expandafter\comment} {\begin{tcolorbox}[enhanced,borderline ={4pt}{-2pt}{red!90!black}, colframe=red!95!black]\textbf{Instructors' Notes:}}
+                    }
+         {\ifthenelse{\isundefined{\shownotes}}
+                    {\expandafter\endcomment}
+                    {\end{tcolorbox}}
+          }
+
+% definition of learning objectives from Paul
+% \usepackage{fontawesome}
+\NewEnviron{learningobjectives}{
+\begin{tcolorbox}[breakable=true,parbox=false,enhanced,
+  colback=white,colframe=magenta!20,title=\textcolor{black}{Learning Objectives},fonttitle=\Large\bfseries]
+  \BODY
+\end{tcolorbox}
+}
+
+% definition of key ideas 
+% \usepackage{fontawesome}
+\NewEnviron{keyideas}{
+\begin{tcolorbox}[breakable=true,parbox=false,enhanced,
+  colback=white,colframe=cyan!20,title=\textcolor{black}{Key Ideas},fonttitle=\Large\bfseries]
+  \BODY
+\end{tcolorbox}
+}
+
+\NewEnviron{example}{
+\begin{tcolorbox}[breakable=true,parbox=false,enhanced,
+  colback=white,colframe=green!20,title=\textcolor{black}{Example},fonttitle=\Large\bfseries]
+  \BODY
+\end{tcolorbox}
+}
+
+\NewEnviron{examplesol}{
+\begin{tcolorbox}[breakable=true,parbox=false,enhanced,
+  colback=white,colframe=orange!60,title=\textcolor{black}{Solution},fonttitle=\Large\bfseries]
+  \BODY
+\end{tcolorbox}
+}
+
+
+
+
+
+
+
+
+
+
+%----------------------------------------
+%	Itemize/Enumerate/Equation shortcuts
+%----------------------------------------
+\newcommand{\bi}{\begin{itemize}}
+\newcommand{\ei}{\end{itemize}}
+\newcommand{\be}{\begin{enumerate}}
+\newcommand{\ee}{\end{enumerate}}
+\newcommand{\beq}{\begin{equation}}
+\newcommand{\eeq}{\end{equation}}
+
+
+%----------------------------------------
+%	Quick math shortcuts
+%----------------------------------------
+
+\newcommand{\Bhat}{\hat{\mathbf{B}}}
+\newcommand{\ihat}{\hat{\imath}}
+\newcommand{\jhat}{\hat{\jmath}}
+\newcommand{\khat}{\hat{k}}
+\newcommand{\Nhat}{\hat{\mathbf{N}}}
+\newcommand{\uhat}{\hat{\mathbf{u}}}
+\newcommand{\That}{\hat{\mathbf{T}}}
+
+\renewcommand{\a}{\mathbf{a}}
+\newcommand{\A}{\mathbf{A}}
+\renewcommand{\b}{\mathbf{b}}
+\newcommand{\B}{\mathbf{B}}
+\renewcommand{\c}{\mathbf{c}}
+\newcommand{\C}{\mathbf{C}}
+\renewcommand{\d}{\mathbf{d}}
+\newcommand{\D}{\mathbf{D}}
+\newcommand{\e}{\mathbf{e}}
+\newcommand{\f}{\mathbf{f}}
+\newcommand{\F}{\mathbf{F}}
+\renewcommand{\i}{\mathbf{i}}
+\newcommand{\I}{\mathbf{I}}
+\renewcommand{\j}{\mathbf{j}}
+\renewcommand{\k}{\mathbf{k}}
+\renewcommand{\L}{\mathbf{L}}
+\newcommand{\m}{\mathbf{m}}
+\newcommand{\M}{\mathbf{M}}
+\newcommand{\N}{\mathbf{N}}
+\newcommand{\p}{\mathbf{p}}
+\newcommand{\q}{\mathbf{q}}
+\renewcommand{\r}{\mathbf{r}}
+\newcommand{\R}{\mathbf{R}}
+\renewcommand{\S}{\mathbf{S}}
+\renewcommand{\t}{\mathbf{t}}
+\newcommand{\T}{\mathbf{T}}
+\renewcommand{\u}{\mathbf{u}}
+\newcommand{\U}{\mathbf{U}}
+\renewcommand{\v}{\mathbf{v}}
+\newcommand{\V}{\mathbf{V}}
+\newcommand{\w}{\mathbf{w}}
+\newcommand{\x}{\mathbf{x}}
+\newcommand{\X}{\mathbf{X}}
+\newcommand{\y}{\mathbf{y}}
+\newcommand{\z}{\mathbf{z}}
+\newcommand{\0}{\mathbf{0}}
+
+\newcommand{\Bc}{\cal B}
+\newcommand{\Lagr}{\mathcal{L}}
+\newcommand{\Zbb}{\mathbb Z}
+\newcommand{\Rbb}{\mathbb R}
+\newcommand{\Fbb}{\mathbb F}
+\newcommand{\bomega}{\boldsymbol \omega}
+
+\def\row{{\mathbf{row}}}
+\def\ker{{\mathbf{ker}}}
+\def\Im{{\mathbf{Im}}}
+
+
+%----------------------------------------
+%	Matrix shortcuts
+%----------------------------------------
+\newcommand{\twobytwo}[4]{\ensuremath{\begin{bmatrix} #1 & #2 \\ #3 & #4\end{bmatrix}}}
+\newcommand{\threebythree}[9]{\ensuremath{\begin{bmatrix} #1 & #2 & #3 \\ #4 & #5 & #6 \\ #7 & #8 & #9 \end{bmatrix}}}
+\newcommand{\threebytwo}[6]{\ensuremath{\begin{bmatrix} #1 & #2  \\ #3 & #4  \\ #5 & #6  \end{bmatrix}}}
+\newcommand{\twobythree}[6]{\ensuremath{\begin{bmatrix} #1 & #2 & #3 \\ #4 & #5 & #6  \end{bmatrix}}}
+\newcommand{\onebytwo}[2]{\ensuremath{\begin{bmatrix} #1 & #2 \end{bmatrix}}}
+\newcommand{\onebythree}[3]{\ensuremath{\begin{bmatrix} #1 & #2 & #3 \end{bmatrix}}}
+\newcommand{\onebyfour}[4]{\ensuremath{\begin{bmatrix} #1 & #2 & #3 & #4 \end{bmatrix}}}
+\newcommand{\twobyone}[2]{\ensuremath{\begin{bmatrix} #1 \\ #2 \end{bmatrix}}}
+\newcommand{\threebyone}[3]{\ensuremath{\begin{bmatrix} #1 \\ #2 \\ #3 \end{bmatrix}}}
+\newcommand{\fourbyone}[4]{\ensuremath{\begin{bmatrix} #1 \\ #2 \\ #3 \\ #4 \end{bmatrix}}}
+\newcommand{\fourbytwo}[8]{\ensuremath{\begin{bmatrix} #1 & #2 \\ #3 & #4 \\ #5 & #6 \\ #7 & #8 \end{bmatrix}}}
+
+
+
+%----------------------------------------
+%	MATLAB CODE LISTINGS
+%----------------------------------------
+\definecolor{ao(english)}{rgb}{0.0, 0.5, 0.0}
+\usepackage{listings}
+\lstset{language=Matlab,                        % Use MATLAB
+        %frame=single,                           % Single frame around code
+        basicstyle=\small\ttfamily,             % Use small true type font
+        keywordstyle=[1]\color{blue},        % MATLAB functions bold and blue
+        keywordstyle=[2]\color{purple},         % MATLAB function arguments purple
+        keywordstyle=[3]\color{blue}\underbar,  % User functions underlined and blue
+        identifierstyle=,                       % Nothing special about identifiers
+                                                % Comments small dark green courier
+        commentstyle=\color{ao(english)}\usefont{T1}{pcr}{m}{sl}\small,
+        stringstyle=\color{purple},             % Strings are purple
+        showstringspaces=false,                 % Don't put marks in string spaces
+        tabsize=5,                              % 5 spaces per tab
+        aboveskip=.2 cm,
+        belowskip=.2 cm,
+        %
+        %%% Put standard MATLAB functions not included in the default
+        %%% language here
+        morekeywords={},
+        %
+        deletekeywords={sin,cos,exp,linspace,length,alpha,log,loglog,pi,interp1, hold, on, axis, plot, plot3, drawnow, set, open, close, inv, zeros, randn, randi, disp, norm, nargin, max, xlabel, ylabel, title, line, diff, size, on, eye, eig, min, max, sign, abs, figure, subplot, cumsum, legend, xlim, ylim, path, load, sqrt, atan2, grid, zlabel, tic, toc, meshgrid, surf, shading, interp, contour, interp, dot, cross, gradient, num2str, colorbar, quiver, clf, ans, input, pause, rand, sum, fzero, ode45, interp1, regress, pca, roots, kmeans, save, load, importdata, readtable, table2array, fplot, beta, gamma, find, sort, semilogx, semilogy, logspace, log10, angle, trapz, real, imag, clear, all, polyfit, atan2},
+        %
+        %%% Put MATLAB function parameters here
+        morekeywords=[2]{},
+        %
+        %%% Put user defined functions here
+        morekeywords=[3]{},
+        %
+        morecomment=[l][\color{blue}]{...},     % Line continuation (...) like blue comment
+        %numbers=left,                           % Line numbers on left
+        %firstnumber=1,                          % Line numbers start with line 1
+        %numberstyle=\tiny\color{blue},          % Line numbers are blue
+        %stepnumber=5                            % Line numbers go in steps of 5
+        }
+
+
+
+
+%----------------------------------------
+%	Miscellaneous commands
+%----------------------------------------
+\newcommand{\figref}[1]{Figure~\ref{#1}}
+
+
+%----------------------------------------
+%	Margins
+%----------------------------------------
+
+% \textheight 9.8in
+
+\topmargin -20pt
+\advance \topmargin by -\headheight
+\advance \topmargin by -\headsep
+     
+\textheight 9.8in
+     
+\oddsidemargin -0.25in
+\evensidemargin \oddsidemargin
+\marginparwidth 0.0in
+     
+\textwidth 7.0in
+ 
+
+\titleformat{\chapter}[display]
+{\normalfont%
+    \LARGE% %change this size to your needs for the first line
+    \bfseries}
+    {}
+    {0pt}
+    {%
+    \LARGE %change this size to your needs for the second line
+    }
+
+\titlespacing*{\chapter}
+    {0pt}
+    {-50pt}
+    {20pt}
+
+
+% \pagestyle{headings}
+
+\usepackage[pagestyles]{titlesec}   
+
+\newpagestyle{mainstyle}{
+\sethead[][][]
+{\fontsize{13}{14}\selectfont \emph{\chaptertitle}}{}{ \fontsize{12}{13}\thepage}
+\setfoot[][][]
+{}{}{}
+}
+\pagestyle{mainstyle}

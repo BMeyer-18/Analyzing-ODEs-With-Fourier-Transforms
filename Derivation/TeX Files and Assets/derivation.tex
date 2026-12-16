@@ -1,0 +1,115 @@
+\documentclass[11pt]{article}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\title{Derivation of Governing Equation for RLC Circuit}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{Assets/RLC_Circuit.png}\
+\end{figure}
+This is a resistor-inductor-capacitor (RLC) circuit, which acts as a band-pass circuit that only lets signals of certain frequencies pass through. The natural frequency and the damping ratio of the system are dependent on the resistance $R$ of the resistor, the capacitance $C$ of the capacitor, and the inductance $L$ of the inductor. We can input certain signals at $V_{in}$, and get an output signal across the capacitor at $V_C$. This is a derivation of its governing equation, and how to solve the ODE for $V_C(t)$ using the Fourier Transform.
+
+\newpage
+\section*{Derivation of ODE}
+We know the following to be true by Kirchhoff's Voltage Law:
+\begin{equation}
+    V_L(t)=V_C(t)
+\end{equation}
+\begin{equation}
+    V_{in}(t)=V_R(t)+V_C(t)
+\end{equation}
+We know the following to be true by Kirchhoff's Current Law:
+\begin{equation}
+    I_R(t)=I_C(t)+I_L(t)
+\end{equation}
+We know the following to be true by Ohm's Law:
+\begin{equation}
+    V_R(t)=I_R(t)R
+\end{equation}
+Lastly, we know the following to be true by the definitions of capacitors and inductors:
+\begin{equation}
+    I_C(t)=C\dot V_C(t)
+\end{equation}
+\begin{equation}
+    V_L(t)=L\dot I_L(t)
+\end{equation}
+\\\\
+We can do some basic algebra to equations 2, 4, and 6 to show that\\$V_R(t)=V_{in}(t)-V_C(t)$, $I_R(t)=\frac{1}{R}V_R(t)$, and $\dot I_L(t)=\frac{1}{L}V_L(t)$ are true. Additionally, if we take the time derivative of both sides of our restructured equation 2, we can show that $\dot V_R(t)=\dot V_{in}(t)-\dot V_C(t)$.\\\\
+With this, we can show the following:\\
+\begin{tabular}{l l}
+    $I_R(t)=I_C(t)+I_L(t)$ & per Eq. 3\\
+    $\therefore\ I_C(t)=I_L(t)-I_R(t)$ & per algebra\\
+    $\therefore\ C\dot V_C(t)=I_R(t)-I_L(t)$ & per Eq. 5\\
+    $\therefore\ C\dot V_C(t)=\frac{1}{R}V_R(t)-I_L(t)$ & per Eq. 4\\
+    $\therefore\ C\ddot V_C(t)=\frac{1}{R}\dot V_R(t)-\dot I_L(t)$ & per the time derivative\\
+$\therefore\ C\ddot V_C(t)=\frac{1}{R}\dot V_R(t)-\frac{1}{L}V_L(t)$ & per Eq. 6\\
+$\therefore\ C\ddot V_C(t)=\frac{1}{R}\dot V_R(t)-\frac{1}{L}V_C(t)$ & per Eq. 1\\
+$\therefore\ C\ddot V_C(t)=\frac{1}{R}(\dot V_{in}(t)-\dot V_C(t))-\frac{1}{L}V_C(t)$ & per Eq. 2\\
+$\therefore\ C\ddot V_C(t)=\frac{1}{R}\dot V_{in}(t)-\frac{1}{R}\dot V_C(t)-\frac{1}{L}V_C(t)$ & per the distributive property\\
+$\therefore\ \frac{1}{R}\dot V_{in}(t)=C\ddot V_C(t)+\frac{1}{R}\dot V_C(t)+\frac{1}{L}V_C(t)$ & per algebra\\
+$\therefore\ \frac{1}{RC}\dot V_{in}(t)=\ddot V_C(t)+\frac{1}{RC}\dot V_C(t)+\frac{1}{LC}V_C(t)$ & per algebra
+\end{tabular}\\\\\\
+Therefore, our governing ODE for the system can be written as:
+\begin{equation}
+    \frac{1}{RC}\dot V_{in}(t)=\ddot V_C(t)+\frac{1}{RC}\dot V_C(t)+\frac{1}{LC}V_C(t)
+\end{equation}
+
+\section*{Determining System Parameters}
+We can model this as using parameters of natural frequency $\omega_n$ and damping ratio $\zeta$ as well by casting Eq. 7 into the following form:
+\begin{equation}
+    \frac{1}{RC}\dot V_{in}(t)=\ddot V_C(t) + 2\zeta\omega_n\dot V_C(t)+\omega_n^2V_C(t)
+\end{equation}
+For Eq. 8 to be a valid rewriting of Eq. 7, the following must be true:
+\begin{equation}
+    2\zeta\omega_n=\frac{1}{RC}
+\end{equation}
+\begin{equation}
+    \omega_n^2=\frac{1}{LC}
+\end{equation}
+We can take the square root of both sides of Eq. 10 to derive the formula for the natural frequency in terms of inductance and capacitance:
+\begin{equation}
+    \omega_n=\frac{1}{\sqrt{LC}}
+\end{equation}
+We can then substitute this value into Eq. 9 and do some algebra to derive the formula for the damping ratio in terms of resistance, inductance, and capacitance:
+\begin{equation}
+    2\zeta\frac{1}{\sqrt{LC}}=\frac{1}{RC}
+\end{equation}
+\begin{equation}
+    \zeta=\frac{\sqrt{L}}{2R\sqrt{C}}
+\end{equation}
+Additionally, using Eq. 9, we can substitute in an expression using $\zeta$ and $\omega_n$ in place of $\frac{1}{RC}$ to create an equation modeling the system fully in terms of the natural frequency and damping ratio:
+\begin{equation}
+    2\zeta\omega_n\dot V_{in}(t)=\ddot V_C(t) + 2\zeta\omega_n\dot V_C(t)+\omega_n^2V_C(t)
+\end{equation}
+
+\newpage
+\section*{Solving With the Fourier Transform}
+The goal of this model is to determine an expression for $V_C(t)$ in terms of $V_{in}(t)$, which requires more than just simple algebra when in the form of Eq. 14. However, we can simplify the process considerably using the Fourier Transform. For the purposes of this derivation, we will refer to the Fourier Transform of $V_C(t)$ as $\mathcal{F}_t[V_C(t)](\omega)=F(\omega)$, and the Fourier Transform of $V_{in}(t)$ as $\mathcal{F}_t[V_{in}(t)](\omega)=G(\omega)$. Applying the Fourier Transform to both sides of Eq. 14 gives us the following due to the linearity and derivative properties of the Fourier Transform:
+\begin{equation}
+    -i2\zeta\omega\omega_nG(\omega)=-\omega^2F(\omega)-i2\zeta\omega\omega_nF(\omega)+\omega_n^2F(\omega)
+\end{equation}
+The equation is now linear in regards to our functions $G(\omega)$ and $F(\omega)$, so we can now apply some algebra to rewrite the system in terms of the Fourier Transform of $V_C(t)$, $F(\omega)$.
+\begin{equation}
+    -i2\zeta\omega\omega_nG(\omega)=(-\omega^2-i2\zeta\omega\omega_n+\omega_n^2)F(\omega)
+\end{equation}
+\begin{equation}
+    F(\omega)=\frac{-i2\zeta\omega\omega_nG(\omega)}{-\omega^2-i2\zeta\omega\omega_n+\omega_n^2}
+\end{equation}
+\begin{equation}
+    F(\omega)=\frac{-i(2\zeta\omega\omega_n)G(\omega)}{(\omega_n^2-\omega^2)-i(2\zeta\omega\omega_n)}
+\end{equation}
+This defines the Fourier Transform of $V_C(t)$ in terms of the Fourier Transform of $V_{in}(t)$ and some system constants. We want an expression for $V_C(t)$, so we can apply the Inverse Fourier Transform to both sides to complete our derivation:
+\begin{equation}
+    V_C(t)=\mathcal{F}_\omega^{-1}[\frac{-i(2\zeta\omega\omega_n)G(\omega)}{(\omega_n^2-\omega^2)-i(2\zeta\omega\omega_n)}](t)
+\end{equation}
+Thus, using the Fourier Transform, we can determine an expression defining the unknown output $V_C(t)$ in terms of the known input $V_{in}(t)$, the signal frequency $\omega$, and the system parameters $\omega_n$ and $\zeta$. This is particularly useful when we don't have an exact expression for $V_{in}(t)$, but instead a set of points. We can use the Discrete Fourier Transform and its inverse to determine a solution for a set of discrete points, which is done in the Example section.
+
+\end{document}

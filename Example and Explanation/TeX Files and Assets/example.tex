@@ -1,0 +1,79 @@
+\documentclass[11pt]{article}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\title{Modeling and Explanation of an RLC Circuit}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{Assets/RLC_Circuit.png}\
+\end{figure}
+This is a resistor-inductor-capacitor (RLC) circuit, which acts as a band-pass circuit that only lets signals of certain frequencies pass through. The natural frequency and the damping ratio of the system are dependent on the resistance $R$ of the resistor, the capacitance $C$ of the capacitor, and the inductance $L$ of the inductor. We can input certain signals at $V_{in}$, and get an output signal across the capacitor at $V_C$. This uses the results of the derivation to show a model of this circuit with real value.
+
+\newpage
+\section*{Defining the System}
+We showed in the derivation that we can model the system using the following equations:
+\begin{equation}
+    \omega_n=\frac{1}{\sqrt{LC}}
+\end{equation}
+\begin{equation}
+    \zeta=\frac{\sqrt{L}}{2R\sqrt{C}}
+\end{equation}
+\begin{equation}
+    V_C(t)=\mathcal{F}_\omega^{-1}[\frac{-i(2\zeta\omega\omega_n)G(\omega)}{(\omega_n^2-\omega^2)-i(2\zeta\omega\omega_n)}](t)
+\end{equation}
+For our simulated RLC circuit, we will use the parameters $R=2\ M\Omega$, $C=100\ nF$, and $L=4\ kH$.
+
+\textit{(We know that $L=4\ kH$ is quite large, but it makes the calculations and visualizations more straightforward.)}\\\\
+We can then use Eq. 1 and Eq. 2 to define the natural frequency $\omega_n$ and the damping ratio $\zeta$ of the system in terms of these parameters, but we first need to convert the given values to SI units.\\\\
+$R=2\ M\Omega=2\times10^6\ \Omega$\\
+$C=100\ nF=1\times10^{-7}\ F$\\
+$L=4\ kH=4\times10^3\ H$\\\\
+Now, we can use these values to determine the values of $\omega_n$ and $\zeta$.\\\\
+$\omega_n=\frac{1}{\sqrt{LC}}=\frac{1}{\sqrt{(4\times10^3\ H)(1\times10^7\ F)}}=50\ Hz$\\
+$\zeta=\frac{\sqrt{L}}{2R\sqrt{C}}=\frac{\sqrt{4\times10^3\ H}}{2(2\times10^6\ \Omega)\sqrt{1\times10^{-7}\ F}}=0.05$\\\\
+These are the parameters that define our system, and using them, we can model the output of our system given a particular input.
+
+\newpage
+\section*{Simulating the System}
+Our input signal us a sum of sinusoidal waves defined by the below:
+\begin{equation}
+    V_{in}(t)=3cos(2\pi50t)+5sin(2\pi30t)
+\end{equation}
+We can create linearly spaced discrete points to simulate actual inputs according to this function. For the purposes of this simulation, we use 1000 linearly spaced points over 2 seconds. We can then take the Discrete Fourier Transform of discrete $V_{in}(t)$ values to get values for $\mathcal{F}[V_{in}(t)](\omega)=G(\omega)$ over frequencies from 0 Hz to 999 Hz (one less than the number of discrete points), using the formula below.
+\begin{equation}
+    F(\omega)=\frac{-i(2\zeta\omega\omega_n)G(\omega)}{(\omega_n^2-\omega^2)-i(2\zeta\omega\omega_n)}
+\end{equation}
+We can then use the formula shown in Eq. 5 to find values for $V_C(t)$ using the values we've calculated for $G(\omega)$. We start by applying Eq. 5 to find values for $\mathcal{F}[V_C(t)](\omega)=F(\omega)$. In addition to our system parameters and $G(\omega)$ values, we will also need a vector to represent $\omega$. We have 1000 values for $G(\omega)$ ranging from $\omega=0\ Hz$ to $\omega=999\ Hz$, so the $\omega$ vector can be a vector of 1000 integers ranging from $0\ Hz$ to $999\ Hz$. Plugging all of these values and vectors into Eq. 5 will give us discrete points for $V_C(t)$.\\\\
+The last step is to to apply the Inverse Discrete Fourier Transform. The values we currently have for $F(\omega)$ correspond to the Discrete Fourier Transform of $V_C(t)$, so applying the Inverse Discrete Fourier Transform per Eq. 3 will get us discrete values for $V_C(t)$.\\\\
+Therefore, with only some system parameters and values for $V_{in}(t)$, we can calculate values for $V_C(t)$ to predict the output of the circuit using the Discrete Fourier Transform and its inverse.
+
+\newpage
+\section*{Explanation of Parameters}
+When building an RLC circuit of the specified structure, we can change out the resistor, capacitor, and inductor to have any values we desire. The resistor has a resistance value $R$ (measured in Ohms), where a larger resistance corresponds to greater limiting of the flow of current. The capacitor has a capacitance value $C$ (measured in Farads), where a larger capacitance corresponds to greater ability to store electric charge. Lastly, the inductor has an inductance $L$ (measured in Henries), where a larger inductance corresponds to greater abilty to store energy in a magnetic field.\\\\
+The resistance, capacitance, and inductance values influence the natural frequency $\omega_n$ and the damping ratio $\zeta$ of the circuit, as shown in Eq. 1 and Eq. 2. The natural frequency is inversely proportional to the square roots of inductance and capacitance, so as those two values increase, the natural frequency decreases. The damping ratio is also inversely proportional to the square root of capacitance, but it is also inversely proportional to resistance and proportional to the square root of inductance. This means that the capacitance and resistance will decrease the magnitude of the damping ratio, but the inductance will increase it.\\\\
+The RLC circuit is a band pass filter, so only signals of certain frequencies will be able to pass through, while the rest will get filtered out. The frequencies that can pass are centered around the natural frequency, which is defined in Eq. 1. Frequencies are filtered out more and more as they get further from the natural frequency, and the rate at which that filtering increases is proportional to the damping ratio.\\\\
+In summary, the natural frequency and the damping ratio determine the characteristics of the filter, and we can change those parameters by changing the resistance, capacitance, and inductance.
+
+\newpage
+\section*{Figures}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Assets/example_dft.eps}
+\end{figure}
+This shows the Discrete Fourier Transforms of $V_{in}(t)$ and of $V_C(t)$. Notable, the two have the same frequencies, although for $V_C(t)$, the frequencies above 30 Hz are greatly damped, so 30 Hz is the dominant frequency. Additionally, the magnitudes are significantly lower, so we can see that the amplitudes of the waves will be significantly smaller for $V_C(t)$.\\\\
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Assets/example_idft.eps}
+\end{figure}
+This shows the discrete points for the input $V_{in}(t)$, and the predicted discrete points for $V_C(t)$. As predicted from the plot of the Discrete Fourier Transforms of the two, we can see that one frequency is significantly more dominant than the other in the plot of $V_C(t)$, and the amplitude is much smaller than that of $V_{in}(t)$.
+
+\end{document}

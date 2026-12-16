@@ -1,0 +1,252 @@
+
+
+\chapter{Day 314: The Discrete Fourier Transform} 
+
+\begin{learningobjectives}
+\begin{itemize}
+\item Learn the theory behind Fourier Transforms.
+\item Understand how to apply a Fourier Transform to discrete data.
+\item Learn how to analyze an ODE using the Fourier Transform.\\
+\end{itemize}
+\end{learningobjectives}
+
+
+{\bf Schedule:}
+\begin{itemize}
+\item 20 min - Introduction
+\item 314 min - Exercises
+\item -20 min - Debrief
+\end{itemize}
+
+\section{Introduction}
+A perfect, pure sound wave could theoretically be represented by a sinusoidal function. Most actual sound waves are a bit messier filled with noise, but let us pretend briefly that we could record pure notes. A pure E5 note has a frequency of 659.25 Hz, and a pure B5 note has a frequency of 987.77 Hz. These can be represented by sinusoids in the form $x(t)=\sin(2\pi\omega t)$, where $\omega$ is the frequency. You can see these plotted in the figure below.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\linewidth]{Assets/individual_waves.eps}
+\end{figure}
+
+These two notes appear similar, but you can see visually that one has a greater frequency than the other. They look and sound nice individually, but when played together, they make an E5 chord. The sound wave for the chord is the sum of the sound waves of the sound waves of the individual notes, and it looks like this:
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.5\linewidth]{Assets/combined_waves.eps}
+\end{figure}
+
+It's a lot more difficult to visually determine the frequencies of the two waves that formed this chord, or even that there are just two waves. To analyze this sound wave, we would have to apply some sort of transformation that treats waves of different frequencies differently. That transformation is the Fourier Transform, which can be used to analyze audio, voltage, and ODEs.\\\\
+
+
+\section{The Fourier Transform} 
+How does the Fourier Transform work? To begin, it is valuable to think about waves in polar form using Euler’s formula $\cos(\omega t) + i\sin(\omega t) = e^{i\omega t}$. Although we will not get into the logistics of how this formula came to be, using it will help us analyze what the transform is doing. In this case, we are taking an equation in the complex polar plane and transforming it into a more simple complex exponential. More specifically, it traces an arc of the unit circle. Now, imagine wrapping some signal we will affectionately refer to as $f(t)$, around this circle. This would be to multiply the arc of the circle from Euler's formula by the function of the signal, $e^{i\omega t} f(t)$. The frequency of the circle is independent of the frequency of the signal; after all, we want to figure out what the frequency of the signal is. To do so, we have to sweep across the frequencies of the circle. This would be to take the integral of the function, in this case with respect to time:
+\\ 
+
+\begin{equation}
+\label{ft}
+F(\omega)=\int_{-\infty}^\infty dt\ e^{i\omega t}f(t)
+\end{equation}
+That's the Fourier Transform! In doing so, We have converted the signal from the time domain to the frequency domain. If we plot the results, we see that when the frequency of the circle and the signal line up, there is a spike in the amplitude, which in turn shows what the frequency of the signal is. In a convoluted signal, such as the E5 chord, there are different spikes at the two different frequencies.
+    
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=1\linewidth]{Assets/polar_combined_AEB.eps}
+\end{figure}
+
+These are a few of the circular frequencies; the bottom two line up with the function. You can see that the frequencies out of like are less neat.\\
+
+Engineers like yourselves do not have the luxury of continuity, but rather discrete data that they need to analyze. Therefore, a modification of the Continuous Fourier Transform is required for practical applications. The Discrete Fourier Transform takes the summation over data points and with reference to their indices instead of time. Here, $n/N$ represents the discrete time step, where $N$ is the total number of data points and $n$ is the index of data we are on. $k$ represents various frequencies and indexes from $0$ to $N-1$ as well. 
+\begin{equation}
+\label{dft}
+F[k]=\displaystyle\sum_{n=0}^{N-1}e^{-i(2\pi k)(n/N)}f[n]
+\end{equation}
+
+\begin{prob} [1_fourier_transform]
+    For the following exercise, consider the function $f(t) = \sin(t)$.
+    \begin{enumerate}
+        \item By hand, do the Discrete Fourier Transform of $f(t)$ at the following points: $(0,0), (\frac{\pi}{2},1), (\pi,0), (\frac{3\pi}{2},-1) $
+        \item Create the function $f(t)$ as a vector with 100 points, and use MATLAB's \texttt{fft()} function to apply the Discrete Fourier Transform.
+        \item What do you notice between the Discrete Fourier Transform you did by hand with 4 points and the Discrete Fourier Transform of 100 points? Which appears more accurate?
+    \end{enumerate}
+\end{prob}
+
+\section{The Inverse Fourier Transform}
+Being able to analyze a complicated wave makes the Fourier Transform useful, but in many applications, we want to be able to alter the wave and change it back. This is why the Inverse Fourier Transform is also important, and comes with its own discrete variation. Notably, to take the inverse Fourier Transform, one has to divide by the number of points to get back to the wave. In the discrete version, we can see that the summation is over frequency values as opposed to indexes, since we are going back to the time domain from the frequency domain.
+\begin{equation}
+\label{ift}
+f(t)=\int_{-\infty}^\infty\frac{d\omega}{2\pi}e^{-i\omega t}F(\omega)
+\end{equation}
+
+\begin{equation}
+\label{idft}
+f[n]=\frac{1}{N}\displaystyle\sum_{k=0}^{N-1}e^{i(2\pi k)(n/N)}F[k]
+\end{equation}
+
+
+
+\begin{prob}[2_inverse_fourier_transform]
+    \begin{enumerate}
+        \item By hand, do the Inverse Discrete Fourier Transform of your results from exercise F.1.1
+        \item Use MATLAB's \texttt{ifft()} function to apply the Inverse Discrete Fourier Transform, and plot the resulting vector over the initial function. Are they the same? Why?
+    \end{enumerate}
+\end{prob}
+
+\section{Analyzing an ODE}
+In class, we have looked at a few ways of solving ODEs such as separation of variables or using an Ansatz. The Fourier Transform is another valuable tool that allows us to solve an ODE. For any second degree ODE, $\frac{d^{2}y}{dt^{2}} + \frac{dy}{dt} + y(t) = x(t)$, taking the Fourier Transform of both sides, $\mathcal{F}_t[\frac{d^{2}y}{dt^{2}} + \frac{dy}{dt} + y(t)](\omega) = \mathcal{F}_t[x(t)](\omega)$, results in an equation that can more easily be manipulated. 
+
+
+
+\begin{prob}[3_simpleode]
+Consider this simple ODE: $\dot{y} + 2y = x(t)$. Analyze it using the Fourier Transform.
+\begin{enumerate}
+    \item Apply the Fourier Transform to both sides of this equation.\\
+    \textit{Hint: The Fourier Transform is linear ($\mathcal{F}_t[a(t)+b(t)](\omega)=\mathcal{F}_t[a(t)](\omega)+\mathcal{F}_t[b(t)](\omega)$), and the Fourier Transform of a derivative is $\mathcal{F}_t[\dot a(t)](\omega)=-i\omega \mathcal{F}_t[a(t)](\omega)$.}
+    \item Isolate the Fourier Transform of $y$.
+    \item Apply the Inverse Discrete Fourier Transform to both sides to derive an expression for $y$, and plot the results in MATLAB, assuming that $x(t)=3sin(4\pi t)$.
+    \item Plot a solution to the ODE using ODE45. Are the results similar? Why or why not?
+\end{enumerate}
+\end{prob}
+
+
+\begin{prob}[4_circuit]
+Consider the resistor-inductor-capacitor (RLC) circuit that you derived an ODE for in Homework 5:\\
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\linewidth]{Assets/RLC_Circuit.png}\
+\end{figure}
+As a reminder, the ODE modeling this circuit can be represented by the following equations, where $\omega_n=\frac{1}{\sqrt{LC}}$ and $\zeta=\frac{\sqrt{L}}{2R\sqrt{C}}$.
+\begin{align}
+    \ddot V_C+\frac{1}{RC}\dot V_C+\frac{1}{LC}V_C&=\frac{1}{RC}V_{in}(t)\\
+    \ddot V_C+2\zeta\omega_n\dot V_C+\omega_n^2V_C&=2\zeta\omega_n\dot V_{in}(t)
+\end{align}
+\begin{enumerate}
+    \item Derive a formula for $V_C(t)$ that uses the Fourier Transform of $V_{in}(t)$, similar to your work in \textit{Exercise F.4}.
+        \item Suppose that the input signal is a sine wave such that $V_{in}(t)=3cos(2\pi50t)+5sin(2\pi30t)$. Apply the Fourier Transform to this signal over a set of points in MATLAB.
+    \item Suppose that $R=2\ M\Omega$, $C=100\ nF$, and $L=4\ kH$. Use the Fourier Transform of $V_{in}(t)$ and your expression for $V_C(t)$ to get values for $V_C(t)$ over time. Plot these in MATLAB.
+    \item Describe the behavior of $V_C$ in relation to $V_{in}$. Does it make sense? Why or why not?
+\end{enumerate}
+\end{prob}
+
+\begin{prob}[5_matlabfunction]
+\textbf{(OPTIONAL)} In this assignment, you've been using MATLAB's built-in \texttt{fft()} and \texttt{ifft()} functions to perform Discrete and Inverse Discrete Fourier Transforms. However, knowing the formulas, you can also implement them yourself. You may implement these as nested loops, or you may use matrix operations to perform the Fast Fourier Transform and its inverse.
+\begin{enumerate}
+    \item Create a MATLAB function that applies the Discrete Fourier Transform to a set of points.
+    \item Apply your Discrete Fourier Transform function to the sinusoidal function\\$f(t)=20\sin(2\pi 45t)+15\sin(2\pi 90t)$. Do you get the expected frequencies?\\
+    \textit{Note: the frequency vector is defined as} \texttt{Fs/N*(0:N-1)}, \textit{where $F_s$ is the sampling frequency\\($F_s=\frac{1}{t_2-t_1}$) and $N$ is the number of points in the input vector.}
+    \item Create a MATLAB function that applies the Inverse Discrete Fourier Transform to a set of points.
+    \item Apply your Inverse Discrete Fourier Transform function to the output of your Discrete Fourier Transform function. Do you get the original waves back?
+\end{enumerate}
+\end{prob}
+
+\section{Conclusion}
+
+The Fourier Transform is a linear transformation that allows us to analyze and separate the frequencies present in a wave. This can let us separate sound waves and find the dominant frequencies of a complicated wave, which helps us analyze audio, voltage, or other sinusoidal signals. This is particularly useful for analyzing ODEs, especially ODEs that represent electrical circuits. If we know the structure of a circuit, because of the linearity of the Fourier Transform, we can analyze waves and their derivatives to learn about ODEs. The Discrete Fourier Transform allows us to do the same when we only have discrete points instead of a function for an input variable, which allows us to analyze imperfect real data in real-world scenarios.
+
+\begin{solwrapper}
+
+% \solheader{group}
+% Nothing to see here.
+
+\solheader{1_fourier_transform}
+\begin{enumerate} 
+    \item We made this problem easier for you by picking two function values that will simplify the problem significantly when $f(t) = 0$. This happens at the indices $k = 0, 2$: $$F[k = 0] = 0e^{-i2\pi (0)(0/4)} + 1e^{-i2\pi (0)(1/4)} + 0e^{-i2\pi (0)(2/4)} - 1e^{-i2\pi (0)(3/4)} = 0 +1 + 0-1 = 0$$ $$F[k = 2] = 0e^{-i2\pi (2)(0/4)} + 1e^{-i2\pi (2)(1/4)} + 0e^{-i2\pi (2)(2/4)} - 1e^{-i2\pi (0)(2/4)} = 0 + 1 + 0 - 1 = 0$$ You might also realize that when $n = 1, 3$, the corresponding $f$ values are 0! Therefore, the other two indices at $k = 1, 3$ are as follows: $$F[k = 1] = 0e^{-i2\pi (1)(0/4)} + 1e^{-i2\pi (1)(1/4)} + 0e^{-i2\pi (1)(2/4)} - 1e^{-i2\pi (1)(3/4)} = 0 -i + 0 -i = -2i$$ $$F[k = 3] = 0e^{-i2\pi (3)(0/4)} + 1e^{-i2\pi (3)(1/4)} + 0e^{-i2\pi (3)(2/4)} - 1e^{-i2\pi (3)(3/4)} = 0 +i + 0 + i = -2i$$This uses Euler's formula $e^{i\omega t} = \cos(\omega t) + i\sin(\omega t)$, where the real part equals 0. \\If you were to plot these points, it would look something like this:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{Assets/exercise_314_1.eps}
+    \end{figure}
+    
+    \item 
+    When you plot a sine wave with 100 points, this is the graph and the Fourier Transform graph.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{Assets/exercise_314_2.eps}
+    \end{figure}
+    The The frequency of $sin(t)$ is 1, so we see the spike at $1$. There is a spike at $k = 99$ as well due to the way \texttt{fft()} computes the Fourier Transform.
+
+\end{enumerate}
+
+
+\solheader{2_inverse_fourier_transform}
+\begin{enumerate}
+    \item
+    The Inverse Fourier Transform takes in the values from the Fourier Transform, the vector $[0, -2i, 0, 2i]$, and if done correctly, should result in the original vector. $[0, 1, 0, -1]$. 
+    $$ (\frac{1}{4}(0e^{2\pi \frac{1}{4}} + 0e^{2\pi \frac{3}{4}}) = 0$$
+    $$ (\frac{1}{4}(-2ie^{2\pi \frac{1}{4}} + -2ie^{2\pi \frac{3}{4})} = 1$$
+    $$ (\frac{1}{4}(0e^{2\pi \frac{1}{4}} + 0e^{2\pi \frac{3}{4}}) = 0$$
+     $$ (\frac{1}{4}(2ie^{2\pi \frac{1}{4}} + 2ie^{2\pi \frac{3}{4})} = -1$$
+    When doing this for all four points, the vector that should be recovered is the same as the initial input of $f[n]$.
+    \item
+    When you use \texttt{ifft()}, you should see that the output wave looks the same! This is an overlaid plot of the original sine wave and the sine wave after applying the \texttt{fft()} and \texttt{ifft()}
+     \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{Assets/exercise_2.eps}
+    \end{figure}
+\end{enumerate}
+\solheader{3_simpleode}
+\begin{enumerate}
+    \item The derivative properties of the Fourier Transform tells us that $y(t)$ becomes $Y(\omega)$ and $\dot y(t)$ becomes $-i\omega Y(\omega)$. Additionally, the Fourier Transform is linear, so we can apply it to each term individually. Knowing this, we can show that
+    \begin{align}
+        &\dot{y} + 2y = x(t)\\
+        \therefore\ &\boxed{-i\omega Y(\omega)+2Y(\omega)=X(\omega)}
+    \end{align}
+
+    \item By doing some algebra to our previous solution, we can show that
+    \begin{align}
+        &-i\omega Y(\omega)+2Y(\omega)=X(\omega)\\
+        \therefore\ &(-i\omega+2)Y(\omega)=X(\omega)\\
+        \therefore\ &\boxed{Y(\omega)=\frac{X(\omega)}{2-i\omega}}
+    \end{align}
+
+    \item For the Fourier Transform method, we have to take the \texttt{fft()} of $x(t)$ over a set of values to get values for $X(\omega)$. We know that $Y(\omega)=\frac{X(\omega)}{2-i\omega}$, so we need to divide the $X(\omega)$ vector by an expression including an $\omega$ vector, which is the set of indices of the vector with one subtracted from all values (i.e. \texttt{0:length(x\_ft)-1}). $y(t)$ is the \texttt{ifft()} of the resulting value.
+    \item The \texttt{ODE45()} approach requires $\dot{y} + 2y = x(t)$ to be in $\dot y=f(t,y)$ format, so we can rearrange it to get $\dot y=x(t)-2y$, and rewrite it in MATLAB syntax. The resulting graph with both approaches looks like this:
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{Assets/exercise_3.eps}
+    \end{figure}
+    The two solutions should be waves with the same amplitude and frequency, but a phase shift between them.
+\end{enumerate}
+
+\solheader{4_circuit}
+\begin{enumerate}
+    \item For this, we have to apply the Fourier Transform to both sides and do some algebra. For this exercise, I am going to define the Fourier Transform of $V_C(t)$ as $F(\omega)$ and the Fourier Transform of $V_{in}(t)$ as $G(\omega)$ That can be done like this:
+    \begin{align}
+        &\ddot V_C+2\zeta\omega_n\dot V_C+\omega_n^2V_C=2\zeta\omega_n\dot V_{in}(t)\\
+        \therefore\ &i^2\omega^2F(\omega)+2\zeta\omega_n(-i\omega F(\omega))+\omega_n^2F(\omega)=2\zeta\omega_n(-i\omega G(\omega))\\
+        \therefore\ &-\omega^2F(\omega)-i2\zeta\omega\omega_nF(\omega)+\omega_n^2F(\omega)=-i2\zeta\omega\omega_nG(\omega)\\
+        \therefore\ &(\omega_n^2-\omega^2-i2\zeta\omega\omega_n)F(\omega)=i2\zeta\omega\omega_nG(\omega)\\
+        \therefore\ &F(\omega)=\frac{i2\zeta\omega\omega_nG(\omega)}{(\omega_n^2-\omega^2)-i(2\zeta\omega\omega_n)}\\
+        \therefore\ &\boxed{V_C(t)=\texttt{ifft(}\frac{i2\zeta\omega\omega_nG(\omega)}{(\omega_n^2-\omega^2)-i(2\zeta\omega\omega_n)}\texttt{)}}
+    \end{align}
+    \item This requires simply making a linearly-spaced range of time points and applying the \texttt{fft()} function.
+    \item This requires some conversion to SI units. $2\ M\Omega=2\times10^6\ \Omega$, $100\ nF=1\times10^{-7}\ F$, and $4\ kH=4\times10^3\ H$.\\\\
+    We can now solve to find values for $\omega_n$ and $\zeta$.
+    \begin{align}
+        &\omega_n=\frac{1}{\sqrt{LC}}=\frac{1}{\sqrt{(4\times10^3\ H)(1\times10^7\ F)}}=50\ Hz\\
+        &\zeta=\frac{\sqrt{L}}{2R\sqrt{C}}=\frac{\sqrt{4\times10^3\ H}}{2(2\times10^6\ \Omega)\sqrt{1\times10^{-7}\ F}}=0.05
+    \end{align}
+    If we plug these values in, along with a $G(\omega)$ vector representing the Fourier transform of $V_{in}$ and an $\omega$ vector with values from 0 to 1 minus the number of items in the $V_{in}$ vector. That gives us a plot that looks like this.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{Assets/exercise_4.eps}
+    \end{figure}
+    \item $V_{in}$ appears to oscillate around the origin with a maximum amplitude 8 and period of \~0.1 seconds, and the pattern is clearly made up of more than one sinusoid. However, $V_C$ looks like a simple negated cosine wave with an amplitude a bit under 1 and a much smaller period. This appears like one wave as opposed to the sum of few, which makes sense, since the RLC circuit acts as a band-pass filter which restricts frequencies far from the natural frequencies. The $V_{in}$ is composed of waves with frequencies of $30\ Hz$ and $50\ Hz$, so it makes sense that only the $50\ Hz$ wave will pass for a natural frequency of $\omega_n=50\ Hz$.
+\end{enumerate}
+
+\solheader{5_matlabfunction}
+\begin{enumerate}
+    \item We need to translate the equation $F[k]=\displaystyle\sum_{n=0}^{N-1}e^{-i(2\pi k)(n/N)}f[n]$ to MATLAB notation. The function will take in a vector of $N$ points representing the function $f(t)$ as the input, and will return a vector of $N$ points representing the function $F(\omega)$ as the output. This can be done in multiple ways, using either nested for loops or matrix multiplication. For the nested for loop approach, the outer loop can iterate over frequency from 0 to $N-1$, filling the output vector with each iteration. The inner for loop should iterate over time from 0 to $N-1$, finding the sum of $e^{-i(2\pi k)(n/N)}f[n]$ every iteration, where $n$ is the iteration count. An example is shown in the MATLAB solutions.
+    \item Applying your function should behave the same as using the \texttt{fft()} function prior, and it should produce the same results. Additionally, if you use MATLAB's \texttt{findpeaks()} function, you can find the locations of each peak, and the first two should correspond to the two frequencies of the waves that make up $f(t)$, $45\ Hz$ and $90\ Hz$. They may be a bit off depending on the spacing of your $t$ values. The peak corresponding to $45\ Hz$ should be larger, since its wave has a larger magnitude. The plot of the entire output should look like this.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{Assets/exercise_5_dft.eps}
+    \end{figure}
+    \item We need to translate the equation $f[n]=\frac{1}{N}\displaystyle\sum_{k=0}^{N-1}e^{i(2\pi k)(n/N)}F[k]$ to MATLAB notation. The function will take in a vector of $N$ points representing $F(\omega)$ as the input, and will return a vector of $N$ points representing $f(t)$ as the output. This can also be done using either nested for loops or matrix multiplication. For the nested for loop approach, the outer loop can iterate over time from $0$ to $N-1$, filling the output vector with each iteration. The inner for loop should iterate over frequency from $0$ to $N-1$, finding the sum of $\frac{1}{N}e^{i(2\pi k)(n/N)}$ every iteration, where $n$ is the current iteration count. An example is shown in the MATLAB solutions.
+    \item Applying your function should behave the same as using the \texttt{ifft()} function prior, and it should produce the same results. Specifically, it should a vector almost identical to the original vector, with very little error. Layered on top of the original input vector, it should look like this.
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.5\linewidth]{Assets/exercise_5_idft.eps}
+    \end{figure}
+\end{enumerate}
+
+\end{solwrapper}
+
+
